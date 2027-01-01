@@ -16,6 +16,11 @@ lcf grid --config configs/melbourne.yaml   # empty 2 m COG, 3 km x 3 km, UTM 55S
 
 Outputs go to `runs/<aoi>/` (git-ignored).
 
+## License
+
+All rights reserved; see [LICENSE](LICENSE). Data sources keep their own
+licences, listed in `catalog/sources.yaml`.
+
 ## Attribution
 
 `src/lcf/grid.py` and `src/lcf/raster_io.py` include code copied from
