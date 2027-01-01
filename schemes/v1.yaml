@@ -1,0 +1,60 @@
+# Land cover scheme v1 (Phase 0 decision 1, agreed 2026-12-31).
+#
+# Two-level codes in uint8: tens digit = level 1, units digit = level 2.
+# Level-2 codes are used only where a source supports the distinction;
+# otherwise the level-1 code is written.
+# 0 = nodata (outside the AOI or no source covers the pixel)
+# 255 = unresolved (sources disagree or confidence is below threshold)
+#
+# These are land COVER classes, not land use: OSM landuse=residential is
+# evidence for built, trees and grass, not a class of its own.
+name: v1
+nodata: 0
+unresolved: 255
+classes:
+  - {code: 10, name: water, color: "#1f78b4",
+     definition: "Open water present for most of the reference year"}
+  - {code: 11, name: water_permanent, color: "#1f5f9b",
+     definition: "Water present in nearly every observation"}
+  - {code: 12, name: water_seasonal, color: "#6baed6",
+     definition: "Water present for part of the year only"}
+  - {code: 20, name: tree_cover, color: "#33a02c",
+     definition: "Woody vegetation taller than about 5 m, canopy cover above 10%"}
+  - {code: 21, name: tree_deciduous, color: "#4dbb45",
+     definition: "Tree cover that is mostly deciduous"}
+  - {code: 22, name: tree_evergreen, color: "#1b6e20",
+     definition: "Tree cover that is mostly evergreen"}
+  - {code: 30, name: shrub, color: "#a6761d",
+     definition: "Woody vegetation shorter than about 5 m"}
+  - {code: 40, name: grass_herbaceous, color: "#b2df8a",
+     definition: "Non-woody vegetation that is not cultivated"}
+  - {code: 50, name: cropland, color: "#ffd92f",
+     definition: "Cultivated land, including fallow within the crop cycle"}
+  - {code: 51, name: cropland_row, color: "#f0c419",
+     definition: "Annual row and field crops"}
+  - {code: 52, name: cropland_orchard_vineyard, color: "#c9a227",
+     definition: "Orchards, vineyards and other perennial tree or vine crops"}
+  - {code: 60, name: wetland, color: "#66c2a5",
+     definition: "Land saturated or flooded often enough to support wetland vegetation"}
+  - {code: 61, name: wetland_herbaceous, color: "#8fd3bd",
+     definition: "Wetland dominated by non-woody vegetation"}
+  - {code: 62, name: wetland_woody, color: "#2f8f74",
+     definition: "Wetland dominated by trees or shrubs"}
+  - {code: 70, name: built, color: "#e31a1c",
+     definition: "Artificial surfaces and structures"}
+  - {code: 71, name: building, color: "#a50f15",
+     definition: "Roofed structures"}
+  - {code: 72, name: road_paved, color: "#636363",
+     definition: "Roads, parking and other paved transport surfaces"}
+  - {code: 73, name: other_impervious, color: "#fb6a4a",
+     definition: "Other sealed surfaces not covered by 71 or 72"}
+  - {code: 80, name: bare_sparse, color: "#fdbf6f",
+     definition: "Surfaces with less than about 10% vegetation cover"}
+  - {code: 81, name: bare_rock, color: "#bdbdbd",
+     definition: "Exposed rock"}
+  - {code: 82, name: bare_sand, color: "#fee391",
+     definition: "Sand, including beaches and dunes"}
+  - {code: 83, name: bare_soil, color: "#d8b365",
+     definition: "Exposed soil"}
+  - {code: 90, name: snow_ice, color: "#f0f0f0",
+     definition: "Snow or ice present for most of the reference year"}

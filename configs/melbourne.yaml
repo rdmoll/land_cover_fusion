@@ -1,0 +1,33 @@
+# Non-US test site (tentative): 3 km x 3 km centered on Melbourne's CBD,
+# Victoria, Australia (coordinates from Wikipedia, Jan 2027).
+aoi:
+  name: melbourne_cbd
+  center: [144.963, -37.814]      # lon, lat (WGS84)
+  size_m: 3000
+  # epsg: 32755                   # defaults to the UTM zone of the center (55S)
+
+grid:
+  resolution: 2.0                 # the 2 m limit; no 1 m aerial source enabled here yet
+
+reference_year: 2024
+scheme: schemes/v1.yaml
+
+use:
+  commercial: true
+  allow_share_alike: false
+  allow_earth_engine: false
+
+sources:
+  enabled:
+    - esa_worldcover
+    - io_lulc_annual
+    # NLCD, NAIP and 3DEP cover the contiguous US only
+
+fusion:
+  method: rules_pool
+  min_confidence: 0.5
+  year_decay_per_year: 0.1
+
+outputs:
+  dir: runs/melbourne_cbd
+  cache_dir: cache

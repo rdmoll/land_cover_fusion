@@ -1,0 +1,185 @@
+# Source catalog: what each data source is, where it comes from and whether
+# its terms allow commercial use (Phase 0 decision 5: plan for commercial use).
+#
+# Licence entries come from the roadmap's source table (docs/roadmap.md 3.2)
+# and have NOT yet been checked against each provider's current terms:
+# terms_checked stays false until a Phase 1 adapter PR checks them.
+#
+# commercial_use: yes | no | check   ("check" blocks a commercial run)
+# share_alike:    true if the licence puts share-alike duties on derived data
+#                 (ODbL); blocked unless a config sets allow_share_alike
+# access:         planetary_computer | usgs | usda | usfws | copernicus |
+#                 earth_engine | overpass | download
+# coverage:       conus | global
+#
+# family groups sources whose errors are correlated (see roadmap 3.2).
+esa_worldcover:
+  title: ESA WorldCover 10 m
+  family: sentinel_ml
+  access: planetary_computer
+  coverage: global
+  license: CC-BY-4.0
+  commercial_use: "yes"
+  share_alike: false
+  attribution_required: true
+  terms_checked: false
+io_lulc_annual:
+  title: Esri / Impact Observatory annual land use land cover 10 m
+  family: sentinel_ml
+  access: planetary_computer
+  coverage: global
+  license: CC-BY-4.0
+  commercial_use: "yes"
+  share_alike: false
+  attribution_required: true
+  terms_checked: false
+lcfm:
+  title: Copernicus LCFM global land cover 10 m
+  family: sentinel_ml
+  access: copernicus
+  coverage: global
+  license: Copernicus free and open (check wording)
+  commercial_use: check
+  share_alike: false
+  attribution_required: true
+  terms_checked: false
+dynamic_world:
+  title: Google Dynamic World
+  family: sentinel_ml
+  access: earth_engine
+  coverage: global
+  license: CC-BY-4.0
+  commercial_use: check   # data is CC-BY, but commercial Earth Engine use needs its own licence
+  share_alike: false
+  attribution_required: true
+  terms_checked: false
+nlcd_annual:
+  title: USGS Annual NLCD
+  family: landsat_ml
+  access: usgs
+  coverage: conus
+  license: public domain
+  commercial_use: "yes"
+  share_alike: false
+  attribution_required: false
+  terms_checked: false
+usda_cdl:
+  title: USDA Cropland Data Layer
+  family: landsat_ml
+  access: usda
+  coverage: conus
+  license: public domain
+  commercial_use: "yes"
+  share_alike: false
+  attribution_required: false
+  terms_checked: false
+nwi_nhd:
+  title: USFWS National Wetlands Inventory and USGS NHD hydrography
+  family: mapped_vector
+  access: download
+  coverage: conus
+  license: public domain
+  commercial_use: "yes"
+  share_alike: false
+  attribution_required: false
+  terms_checked: false
+osm:
+  title: OpenStreetMap
+  family: osm
+  access: overpass
+  coverage: global
+  license: ODbL-1.0
+  commercial_use: "yes"
+  share_alike: true
+  attribution_required: true
+  terms_checked: false
+ms_buildings:
+  title: Microsoft building footprints
+  family: building_footprints
+  access: download
+  coverage: global
+  license: ODbL-1.0
+  commercial_use: "yes"
+  share_alike: true
+  attribution_required: true
+  terms_checked: false
+usgs_3dep:
+  title: USGS 3DEP lidar and 1 m DEM
+  family: lidar
+  access: usgs
+  coverage: conus
+  license: public domain
+  commercial_use: "yes"
+  share_alike: false
+  attribution_required: false
+  terms_checked: false
+meta_canopy_height:
+  title: Meta / WRI 1 m canopy height
+  family: canopy_height_ml
+  access: download
+  coverage: global
+  license: CC-BY-4.0
+  commercial_use: "yes"
+  share_alike: false
+  attribution_required: true
+  terms_checked: false
+copernicus_dem_glo30:
+  title: Copernicus DEM GLO-30
+  family: dem
+  access: planetary_computer
+  coverage: global
+  license: Copernicus DEM licence (check wording)
+  commercial_use: check
+  share_alike: false
+  attribution_required: true
+  terms_checked: false
+jrc_gsw:
+  title: JRC Global Surface Water
+  family: landsat_ml
+  access: planetary_computer
+  coverage: global
+  license: not stated in the roadmap
+  commercial_use: check
+  share_alike: false
+  attribution_required: true
+  terms_checked: false
+naip:
+  title: USDA NAIP aerial imagery
+  family: aerial_imagery
+  access: planetary_computer
+  coverage: conus
+  license: public domain
+  commercial_use: "yes"
+  share_alike: false
+  attribution_required: false
+  terms_checked: false
+sentinel2_l2a:
+  title: Sentinel-2 Level-2A
+  family: sentinel_optical
+  access: planetary_computer
+  coverage: global
+  license: Copernicus Sentinel data terms
+  commercial_use: "yes"
+  share_alike: false
+  attribution_required: true
+  terms_checked: false
+sentinel1_rtc:
+  title: Sentinel-1 radiometrically terrain corrected
+  family: sentinel_sar
+  access: planetary_computer
+  coverage: global
+  license: Copernicus Sentinel data terms (check the RTC product's own terms)
+  commercial_use: check
+  share_alike: false
+  attribution_required: true
+  terms_checked: false
+alphaearth:
+  title: AlphaEarth satellite embedding
+  family: embedding
+  access: earth_engine
+  coverage: global
+  license: CC-BY-4.0
+  commercial_use: check   # Earth Engine or provider-pays bucket; access terms differ from data licence
+  share_alike: false
+  attribution_required: true
+  terms_checked: false
