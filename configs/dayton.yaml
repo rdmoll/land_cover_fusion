@@ -1,0 +1,37 @@
+# US test site: 3 km x 3 km centered on the National Museum of the US Air
+# Force, Dayton, Ohio (coordinates from its Wikipedia infobox, Jan 2027).
+aoi:
+  name: dayton_usaf_museum
+  center: [-84.11056, 39.78139]   # lon, lat (WGS84)
+  size_m: 3000                    # one side of the square, in meters
+  # epsg: 32616                   # defaults to the UTM zone of the center (16N)
+
+grid:
+  resolution: 1.0                 # meters per pixel; never coarser than 2.0
+
+reference_year: 2024
+scheme: schemes/v1.yaml
+
+# Planned for commercial use from the start: only sources whose catalog
+# entry says commercial_use "yes" can be enabled.
+use:
+  commercial: true
+  allow_share_alike: false        # ODbL sources (OSM, MS buildings) stay off for now
+  allow_earth_engine: false
+
+sources:
+  enabled:
+    - esa_worldcover
+    - io_lulc_annual
+    - nlcd_annual
+    # jrc_gsw: needs its commercial terms checked first (catalog says "check")
+    # osm: ODbL share-alike; needs use.allow_share_alike
+
+fusion:
+  method: rules_pool
+  min_confidence: 0.5
+  year_decay_per_year: 0.1
+
+outputs:
+  dir: runs/dayton_usaf_museum
+  cache_dir: cache

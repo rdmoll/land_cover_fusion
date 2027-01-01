@@ -1,6 +1,6 @@
 # Land cover by data fusion: approach and roadmap
 
-Draft, 2026-12-31.
+Draft, 2026-12-31. Phase 0 decisions recorded 2026-12-31 (section 5).
 
 Goal: for any region, synthesize many existing data sources into one georeferenced raster of unsigned-integer land cover labels, without hand-drawn training polygons. AI agents help find, catalogue and map sources; the per-pixel labeling stays deterministic and reproducible.
 
@@ -58,7 +58,7 @@ Two-level code in `uint8`: tens digit = level 1, units = level 2. `0` = nodata, 
 | 80 | Bare / sparse | 81 rock, 82 sand, 83 soil | 5 bare_ground |
 | 90 | Snow / ice | | n/a |
 
-Stored as `schemes/v1.yaml` (code, name, color, parent, definition text). Definitions are land **cover**, not land use: OSM `landuse=residential` is evidence of built + trees + grass, not a class.
+Stored as `schemes/v1.yaml` (code, name, color, parent, definition text). `schemes/v1_to_land_cover_tools.yaml` maps v1 back to the five `land_cover_tools` classes. Definitions are land **cover**, not land use: OSM `landuse=residential` is evidence of built + trees + grass, not a class.
 
 ### 3.2 Candidate sources
 
@@ -84,21 +84,30 @@ Checked 2026-12-31 against the providers' pages where noted.
 | | Sentinel-1 RTC | 10 m | global | water (low σ⁰), built (double bounce, high VV/VH coherence), roughness | Planetary Computer |
 | Embeddings | AlphaEarth Satellite Embedding | 10 m, 64-d | annual 2017–2024 | features for learned fusion | Earth Engine; GCS bucket is provider-pays; CC-BY 4.0 |
 
-Start with sources on Planetary Computer and USGS (no Earth Engine account, no egress cost). Add Earth Engine sources only if Phase 4 shows they move accuracy.
+Start with sources on Planetary Computer and USGS (no Earth Engine account, no egress cost). Earth Engine is not used (decision 4); revisit only if Phase 4 shows its sources move accuracy, and note that commercial Earth Engine use needs its own licence.
+
+Outputs are planned for **commercial use** from the start (decision 5). Every source's licence, share-alike status and access route is recorded in `catalog/sources.yaml`. A config with `use.commercial: true` can enable only sources marked `commercial_use: "yes"`; sources marked `check` stay off until their current terms are read and the catalog updated (each Phase 1 adapter PR does this for its source). Share-alike (ODbL) sources such as OSM and MS footprints need an explicit `use.allow_share_alike: true`, so whether derived label rasters may carry ODbL duties is a decision to make before they are enabled. The licences in the table above are as found on 2026-12-31 and not yet re-checked.
 
 Note on independence: WorldCover, Esri/IO, Dynamic World and LCFM are all Sentinel-driven ML products. Their errors are correlated (same clouds, same confusions). Treat them as one "family" in the weighting, or the fusion will be overconfident where they agree for the wrong reason. Lidar, OSM, footprints and SAR are the genuinely independent evidence.
 
 ### 3.3 Harmonization
 
-Everything lands on one `GeoGrid` per region (reuse `target_grid`; 1 m in CONUS with NAIP/3DEP, 10 m elsewhere).
+Everything lands on one `GeoGrid` per region (reuse `target_grid`, or `grid_from_center` for a square AOI around a point). Output pixels are **never coarser than 2 m** (decision 2): 1 m in CONUS with NAIP/3DEP, up to 2 m elsewhere. 10 m and 30 m sources are resampled onto the grid, never the other way round.
 
 Each **source adapter** (`sources/<name>.py`) implements one interface:
 
 ```python
 class Source(Protocol):
-    name: str; family: str; year: int | None
-    def fetch(self, grid: GeoGrid, cache: Path) -> xr.Dataset: ...   # native values on grid
-    def evidence(self, ds: xr.Dataset, scheme: Scheme) -> xr.DataArray: ...  # (class, y, x) in [0,1] or NaN
+    name: str
+    family: str
+    year: int | None
+
+    def fetch(
+        self, grid: GeoGrid, cache: Path
+    ) -> xr.Dataset: ...  # native values on grid
+    def evidence(
+        self, ds: xr.Dataset, scheme: Scheme
+    ) -> xr.DataArray: ...  # (class, y, x) in [0,1] or NaN
 ```
 
 - **Legend crosswalk** per source in `crosswalks/<source>.yaml`: native code → soft distribution over target codes (e.g. WorldCover `30 grassland` → `{40: 0.8, 50: 0.2}`). Soft, so ambiguous classes don't force a wrong hard call. Unit-tested: rows sum to 1, every native code covered.
@@ -127,7 +136,7 @@ Three stages, each usable on its own so you can ship after stage A.
 
 Keep the LLM out of the per-pixel path. Outputs must be reproducible from config + data versions. Agents produce **reviewed artifacts** that get committed:
 
-1. **Source scout**: given an AOI, search STAC catalogs, USGS/state/county GIS portals and OSM tag stats; write a `sources/catalog/<aoi>.yaml` entry (URL, CRS, res, year, license, legend) per candidate. You approve which go in.
+1. **Source scout**: given an AOI, search STAC catalogs, USGS/state/county GIS portals and OSM tag stats; write a `catalog/<aoi>.yaml` entry (URL, CRS, res, year, license, legend) per candidate. You approve which go in.
 2. **Crosswalk drafter**: read a product's legend/ATBD and propose `crosswalks/<source>.yaml` with soft weights and a one-line reason per row. Human sign-off; tests enforce structure.
 3. **QA analyst**: after a run, read the disagreement and provenance rasters plus stats, produce a short report of where and why sources conflict, and suggest rules or reference points to sample.
 4. **Adapter writer**: the coding agent in your phased-plan workflow writes new `sources/*.py` against the Protocol and its tests.
@@ -139,7 +148,7 @@ Your local Gemma agent loop (`gemma-agent-tools`: read_file, list_folder, run_py
 No hand-drawn training labels does not mean no reference data. Plan:
 
 - **Independent reference points**: Annual NLCD reference data product (CONUS), the IIASA/Geo-Wiki global 10 m reference set, LUCAS in Europe. Map each to the scheme via its own crosswalk.
-- **Your own sample**: stratified random points per mapped class (≈50–100 per class per AOI), labeled in QGIS against NAIP. Small, but it's the only reference at 1 m.
+- **Your own sample**: stratified random points per mapped class (≈50–100 per class per AOI), labeled in QGIS against the best available aerial imagery (NAIP in the US). Small, but it's the only reference at 1–2 m.
 - **Metrics**: overall accuracy, per-class user's/producer's accuracy, area estimates with confidence intervals using the stratified estimator (Olofsson et al. 2014 good practice), boundary F-score at 1 m.
 - **Leave-one-source-out**: how much each source changes the map and the accuracy; drop sources that add cost but no accuracy.
 - **Calibration**: reliability curve of `confidence` vs. observed accuracy, so the threshold τ in 3.4C means something.
@@ -153,22 +162,25 @@ No hand-drawn training labels does not mean no reference data. Plan:
 | Temporal mismatch (NAIP year ≠ lidar year ≠ 2021 WorldCover) | Reference year, weight decay, change masks; record years in `run.json` |
 | Misregistration of vectors and old imagery | Erode before burn; edge down-weighting; check offsets on a test AOI |
 | Validation circularity (reference built from the same products) | Prefer reference data not derived from the fused sources; keep your own sample independent |
-| Licensing: OSM is ODbL (share-alike for derived databases), most others CC-BY | Fine for personal use; check before distributing or selling outputs |
+| Licensing for commercial use: OSM and MS footprints are ODbL (share-alike for derived databases), most others CC-BY, some terms unchecked | Licence per source in `catalog/sources.yaml`; commercial configs block sources not cleared for commercial use; ODbL sources need an explicit opt-in; attribution carried into `run.json` |
 | Scale and memory at 1 m | Tile-based processing (xarray/dask, Zarr), one SLURM array task per tile, COG/VRT mosaic |
-| Earth Engine dependence | Optional; Planetary Computer + USGS first |
+| Earth Engine dependence | Not used (decision 4); Planetary Computer + USGS first |
 | Agent drift / hallucinated legends | Agents only write YAML artifacts that pass schema tests and your review |
 
 ---
 
 ## 4. Roadmap
 
-Same shape as your coding-agent plans: phases, work packages (WP), acceptance criteria, and a sign-off gate between phases. Test AOIs throughout: the Seattle bbox in `land_cover_tools/configs/default.yaml` (urban, NAIP + 3DEP) and a rural, steep, forested site with 3DEP coverage. Optionally one non-US AOI from Phase 3 to keep the 10 m global path honest.
+Same shape as your coding-agent plans: phases, work packages (WP), acceptance criteria, and a sign-off gate between phases. Test AOIs throughout (decision 6):
+
+- **Dayton, Ohio (US)**: 3 km × 3 km centered on the National Museum of the US Air Force (39.78139° N, 84.11056° W), 1 m, UTM 16N, `configs/dayton.yaml`. NAIP, 3DEP and Annual NLCD all cover it.
+- **Melbourne, Australia (non-US, tentative)**: 3 km × 3 km centered on the CBD (37.814° S, 144.963° E), 2 m, UTM 55S, `configs/melbourne.yaml`. Keeps the global path honest from Phase 0 on: no NAIP, 3DEP or NLCD there.
 
 ### Phase 0: decisions and skeleton
-- WP0.1 Decide: scheme v1 (3.1), reference year, target resolution per AOI (1 m US / 10 m global), Earth Engine yes/no.
+- WP0.1 Decide: scheme v1 (3.1), reference year, target resolution per AOI, Earth Engine yes/no. **Done 2026-12-31, see section 5.**
 - WP0.2 Create `land_cover_fusion` repo: `src/lcf/{grid,raster_io,scheme,config}.py`, `sources/`, `crosswalks/`, `fuse/`, `validate/`, `agents/`, `configs/`, `tests/`. Copy grid/IO code from `land_cover_tools` with attribution. `CLAUDE.md` + requirements doc for the agent workflow.
 - WP0.3 Config schema: AOI, grid, ref year, enabled sources, fusion params, output paths.
-- **Accept**: `pytest` green, `lcf grid --config` writes an empty COG on the right grid for both AOIs.
+- **Accept**: `pytest` green, `lcf grid --config` writes an empty COG on the right grid for both AOIs (Dayton and Melbourne).
 - **Gate**: you sign off scheme and repo layout.
 
 ### Phase 1: first five source adapters and the evidence cube
@@ -223,11 +235,11 @@ Same shape as your coding-agent plans: phases, work packages (WP), acceptance cr
 
 ---
 
-## 5. Decisions needed before Phase 0 starts
+## 5. Phase 0 decisions (agreed 2026-12-31)
 
-1. Target scheme: adopt v1 above, or keep the existing five classes as level 1?
-2. Resolution: 1 m CONUS-first, or 10 m global-first?
-3. Reference year (e.g. 2024, where NAIP, IO, NLCD and AlphaEarth all overlap).
-4. Earth Engine: allowed or not?
-5. Any plan to distribute outputs (affects ODbL handling)?
-6. Repo: confirm new repo `land_cover_fusion` (name open).
+1. **Target scheme**: adopt v1 (3.1), with a map back to the five `land_cover_tools` classes.
+2. **Resolution**: 2 m is a hard upper limit on output pixel size. 1 m in CONUS first; up to 2 m elsewhere. Resolution is a config value, checked against the limit.
+3. **Reference year**: 2024 by default, set per AOI in its config. NAIP years differ by state, so each AOI's source years are checked in Phase 1.
+4. **Earth Engine**: not used for now; revisit at the Phase 4 gate.
+5. **Use of outputs**: plan for commercial use from the outset. Licences are tracked per source and enforced by the config check (3.2).
+6. **Repo**: new repo `land_cover_fusion`, package `lcf`. Test sites are Dayton (US) and Melbourne (non-US, tentative), as in section 4.
