@@ -180,6 +180,7 @@ Same shape as your coding-agent plans: phases, work packages (WP), acceptance cr
 - WP0.1 Decide: scheme v1 (3.1), reference year, target resolution per AOI, Earth Engine yes/no. **Done 2026-12-31, see section 5.**
 - WP0.2 Create `land_cover_fusion` repo: `src/lcf/{grid,raster_io,scheme,config}.py`, `sources/`, `crosswalks/`, `fuse/`, `validate/`, `agents/`, `configs/`, `tests/`. Copy grid/IO code from `land_cover_tools` with attribution. `CLAUDE.md` + requirements doc for the agent workflow.
 - WP0.3 Config schema: AOI, grid, ref year, enabled sources, fusion params, output paths.
+- WP0.4 Code licence: `LICENSE` is all rights reserved (added 2027-01-01), which keeps every option open for commercial use. Revisit before any public release or outside contributions.
 - **Accept**: `pytest` green, `lcf grid --config` writes an empty COG on the right grid for both AOIs (Dayton and Melbourne).
 - **Gate**: you sign off scheme and repo layout.
 
@@ -243,3 +244,4 @@ Same shape as your coding-agent plans: phases, work packages (WP), acceptance cr
 4. **Earth Engine**: not used for now; revisit at the Phase 4 gate.
 5. **Use of outputs**: plan for commercial use from the outset. Licences are tracked per source and enforced by the config check (3.2).
 6. **Repo**: new repo `land_cover_fusion`, package `lcf`. Test sites are Dayton (US) and Melbourne (non-US, tentative), as in section 4.
+7. **Code licence** (2027-01-01): all rights reserved for now (WP0.4). Data-source licences are separate and tracked in `catalog/sources.yaml`.
