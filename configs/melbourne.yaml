@@ -21,6 +21,7 @@ sources:
   enabled:
     - esa_worldcover
     - io_lulc_annual
+    - jrc_gsw
     # NLCD, NAIP and 3DEP cover the contiguous US only
 
 fusion:

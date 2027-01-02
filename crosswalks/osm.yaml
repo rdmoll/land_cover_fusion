@@ -1,0 +1,23 @@
+# OpenStreetMap feature categories (assigned by lcf.sources.osm) -> scheme v1.
+# Land use tags (residential, park, industrial) are soft evidence over
+# several cover classes, never a class of their own.
+# OSM is ODbL (share-alike); it stays off unless use.allow_share_alike is set.
+# Drafted by Claude 2027-01-02; needs Ryan's review.
+source: osm
+scheme: v1
+nodata: [0]
+native:
+  1: {name: water, to: {10: 1.0}, why: "natural=water, water=*, landuse=reservoir|basin"}
+  2: {name: building, to: {71: 1.0}, why: "building=*"}
+  3: {name: road_major, to: {72: 1.0}, why: "motorway to tertiary, buffered by width"}
+  4: {name: road_minor, to: {72: 0.9, 20: 0.1}, why: "residential and service roads; street trees overhang"}
+  5: {name: parking, to: {72: 0.9, 20: 0.1}, why: "amenity=parking"}
+  6: {name: forest, to: {20: 0.9, 30: 0.1}, why: "natural=wood, landuse=forest"}
+  7: {name: scrub, to: {30: 0.9, 20: 0.1}, why: "natural=scrub|heath"}
+  8: {name: grass, to: {40: 0.9, 20: 0.1}, why: "landuse=grass|meadow, natural=grassland"}
+  9: {name: farmland, to: {50: 0.8, 40: 0.2}, why: "landuse=farmland|orchard|vineyard"}
+  10: {name: wetland, to: {60: 1.0}, why: "natural=wetland"}
+  11: {name: bare, to: {80: 1.0}, why: "natural=bare_rock|sand|beach|scree"}
+  12: {name: park, to: {40: 0.5, 20: 0.35, 73: 0.15}, why: "leisure=park|pitch|golf_course: lawn, trees, paths"}
+  13: {name: residential, to: {71: 0.3, 40: 0.3, 20: 0.25, 72: 0.15}, why: "landuse=residential is land use, not cover"}
+  14: {name: industrial_commercial, to: {71: 0.4, 73: 0.35, 72: 0.15, 40: 0.1}, why: "landuse=industrial|commercial|retail"}

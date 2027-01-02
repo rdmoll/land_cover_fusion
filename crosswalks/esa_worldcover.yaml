@@ -1,0 +1,20 @@
+# ESA WorldCover 10 m (v100 2020, v200 2021) -> scheme v1.
+# Legend: WorldCover Product User Manual v2.0, section "Map legend".
+# Each row is a soft distribution over v1 codes and sums to 1. Evidence for a
+# level-2 code also counts for its level-1 parent when fused (Phase 2).
+# Drafted by Claude 2027-01-02 from the published legend; needs Ryan's review.
+source: esa_worldcover
+scheme: v1
+nodata: [0]
+native:
+  10: {name: tree_cover, to: {20: 0.9, 30: 0.1}, why: "trees; 10 m pixels at canopy edges catch some shrub"}
+  20: {name: shrubland, to: {30: 0.8, 20: 0.1, 40: 0.1}, why: "shrub, confused with open tree and grass"}
+  30: {name: grassland, to: {40: 0.8, 50: 0.2}, why: "grass; pasture and hay often land here"}
+  40: {name: cropland, to: {50: 0.9, 40: 0.1}, why: "cropland; fallow fields look like grass"}
+  50: {name: built_up, to: {70: 0.8, 40: 0.1, 20: 0.1}, why: "built at 10 m still holds lawns and street trees"}
+  60: {name: bare_sparse_vegetation, to: {80: 0.8, 40: 0.2}, why: "bare or under 10% vegetation"}
+  70: {name: snow_ice, to: {90: 1.0}, why: "same class"}
+  80: {name: permanent_water, to: {11: 0.9, 12: 0.1}, why: "permanent water bodies"}
+  90: {name: herbaceous_wetland, to: {61: 0.9, 40: 0.1}, why: "herbaceous wetland; wet meadows confused with grass"}
+  95: {name: mangroves, to: {62: 1.0}, why: "mangroves are woody wetland"}
+  100: {name: moss_lichen, to: {40: 0.6, 80: 0.4}, why: "low non-woody cover, often sparse"}

@@ -45,6 +45,39 @@ def write_empty_grid(
     return path, grid
 
 
+def build_evidence_cube(
+    config_path: Path, output: Path | None = None, allow_missing: bool = False
+) -> tuple[Path, dict]:
+    """Fetch the config's sources, write the evidence cube and diagnostics.
+
+    This is the Phase 1 acceptance check (roadmap WP1.1 to WP1.4).
+
+    Returns
+    -------
+    out_dir : Path
+        Directory holding ``evidence.zarr``, ``manifest.json`` and
+        ``diagnostics/``.
+    summary : dict
+        The manifest plus diagnostic statistics.
+    """
+    import json
+
+    from lcf.cube import build_cube, open_cube
+    from lcf.diagnostics import write_diagnostics
+    from lcf.sources import build_sources
+
+    cfg = load_config(config_path)
+    scheme = load_scheme(cfg.scheme_path)
+    sources = build_sources(cfg, scheme)
+    result = build_cube(cfg, scheme, sources, output, allow_missing=allow_missing)
+    out_dir = result.path.parent
+    diag = write_diagnostics(open_cube(result.path), scheme, out_dir / "diagnostics")
+    summary = json.loads(result.manifest.read_text())
+    summary["diagnostics"] = diag.stats
+    result.manifest.write_text(json.dumps(summary, indent=2, default=str))
+    return out_dir, summary
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the CLI."""
     parser = argparse.ArgumentParser(prog="lcf", description=__doc__)
@@ -53,6 +86,14 @@ def main(argv: list[str] | None = None) -> int:
     g = sub.add_parser("grid", help="write an empty label COG on the AOI's grid")
     g.add_argument("--config", type=Path, required=True)
     g.add_argument("--output", type=Path, help="override <outputs.dir>/grid.tif")
+    c = sub.add_parser("cube", help="build the evidence cube and diagnostics")
+    c.add_argument("--config", type=Path, required=True)
+    c.add_argument("--output", type=Path, help="override <outputs.dir>")
+    c.add_argument(
+        "--allow-missing",
+        action="store_true",
+        help="skip sources whose data can't be reached (listed in manifest.json)",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
@@ -72,6 +113,16 @@ def main(argv: list[str] | None = None) -> int:
             bottom,
             right,
             top,
+        )
+    elif args.command == "cube":
+        out_dir, summary = build_evidence_cube(
+            args.config, args.output, args.allow_missing
+        )
+        logger.info(
+            "%s: cube of %s; skipped %s",
+            out_dir,
+            ", ".join(summary["sources"]),
+            ", ".join(summary["skipped"]) or "none",
         )
     return 0
 

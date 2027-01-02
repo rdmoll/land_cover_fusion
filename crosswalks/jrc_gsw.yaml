@@ -1,0 +1,23 @@
+# JRC Global Surface Water occurrence (v1.4, 1984-2021) -> scheme v1.
+# Occurrence is a percentage (0-100, 255 = no data). The adapter bins it into
+# the native codes below. "other" spreads that share evenly over every level-1
+# class not named in the row (and not the parent of a named code): GSW says a
+# pixel is rarely water, not which land class it is.
+# Drafted by Claude 2027-01-02; needs Ryan's review.
+source: jrc_gsw
+scheme: v1
+nodata: [255]
+bins:  # native code: [min %, max %] inclusive
+  0: [0, 0]
+  1: [1, 24]
+  2: [25, 49]
+  3: [50, 74]
+  4: [75, 89]
+  5: [90, 100]
+native:
+  0: {name: never_water, to: {10: 0.02, other: 0.98}, why: "no water seen 1984-2021"}
+  1: {name: occurrence_1_24, to: {12: 0.15, other: 0.85}, why: "rarely water, e.g. floods or edges"}
+  2: {name: occurrence_25_49, to: {12: 0.4, other: 0.6}, why: "water some of the time"}
+  3: {name: occurrence_50_74, to: {12: 0.5, 11: 0.2, other: 0.3}, why: "water more often than not"}
+  4: {name: occurrence_75_89, to: {11: 0.6, 12: 0.3, other: 0.1}, why: "usually water"}
+  5: {name: occurrence_90_100, to: {11: 0.95, other: 0.05}, why: "nearly always water"}
