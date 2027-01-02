@@ -255,9 +255,9 @@ def _plot(labels, names, count, n_valid, ent, scheme, out_dir) -> Path:
     for ax in list(axes.flat)[n:]:
         ax.axis("off")
     handles = [plt.Rectangle((0, 0), 1, 1, color=by[c].color) for c in l1]
-    fig.legend(
-        handles, [by[c].name for c in l1], loc="lower center", ncol=6, frameon=False
-    )
+    handles.append(plt.Rectangle((0, 0), 1, 1, color="#d9d9d9"))
+    labels_ = [by[c].name for c in l1] + ["no call (tie)"]
+    fig.legend(handles, labels_, loc="lower center", ncol=6, frameon=False)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     path = out_dir / "diagnostics.png"
     fig.savefig(path, dpi=110)
