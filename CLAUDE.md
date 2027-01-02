@@ -16,6 +16,7 @@ must meet are in `docs/requirements.md`. Read both before starting a phase.
 - Tests: `pytest -q`
 - Lint / format: `ruff check . && ruff format .`
 - Empty grid for a test site: `lcf grid --config configs/dayton.yaml`
+- Evidence cube and diagnostics: `lcf cube --config configs/melbourne.yaml`
 
 ## Project layout
 - `src/lcf/` – `grid`, `raster_io`, `scheme`, `config`, `cli`; subpackages

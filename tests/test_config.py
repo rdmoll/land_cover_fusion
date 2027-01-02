@@ -34,7 +34,33 @@ def test_catalog_entries_are_consistent(catalog):
     for s in catalog.values():
         if s.share_alike:
             assert s.license.startswith("ODbL")
-        assert s.terms_checked is False  # flip per source in Phase 1
+        if s.terms_checked:
+            assert s.terms_url.startswith("https://")
+            assert s.terms_checked_on
+            assert s.commercial_use in {"yes", "no"}
+            if s.attribution_required:
+                assert s.attribution
+        else:
+            assert s.key not in PHASE1_SOURCES
+
+
+PHASE1_SOURCES = {"esa_worldcover", "io_lulc_annual", "nlcd_annual", "jrc_gsw", "osm"}
+
+
+def test_phase1_sources_have_checked_terms(catalog):
+    for key in PHASE1_SOURCES:
+        assert catalog[key].terms_checked, key
+    assert catalog["osm"].share_alike  # stays blocked without an explicit opt-in
+
+
+def test_source_options_are_parsed(dayton_raw, repo, catalog):
+    cfg = parse_config(dayton_raw, repo, catalog)
+    assert "land_cover" in cfg.source_options["nlcd_annual"]
+    assert cfg.crosswalk_dir == repo / "crosswalks"
+    raw = copy.deepcopy(dayton_raw)
+    raw["sources"]["options"]["nope"] = {}
+    with pytest.raises(ValueError, match="unknown sources"):
+        parse_config(raw, repo, catalog)
 
 
 def test_resolution_limit(dayton_raw, repo, catalog):
@@ -46,11 +72,11 @@ def test_resolution_limit(dayton_raw, repo, catalog):
 
 def test_commercial_blocks_unchecked_and_share_alike(dayton_raw, repo, catalog):
     raw = copy.deepcopy(dayton_raw)
-    raw["sources"]["enabled"] = ["jrc_gsw", "osm", "dynamic_world"]
+    raw["sources"]["enabled"] = ["lcfm", "osm", "dynamic_world"]
     with pytest.raises(ValueError) as e:
         parse_config(raw, repo, catalog)
     msg = str(e.value)
-    assert "jrc_gsw: commercial use is 'check'" in msg
+    assert "lcfm: commercial use is 'check'" in msg
     assert "osm: ODbL-1.0 is share-alike" in msg
     assert "dynamic_world: needs Earth Engine" in msg
 

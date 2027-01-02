@@ -2,6 +2,9 @@
 numpy
 rasterio
 pyyaml
+xarray
+zarr
+matplotlib
 
 # Dev tools
 pytest

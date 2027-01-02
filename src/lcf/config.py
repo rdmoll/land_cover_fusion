@@ -64,6 +64,9 @@ class SourceEntry:
     share_alike: bool
     attribution_required: bool
     terms_checked: bool
+    attribution: str = ""
+    terms_url: str = ""
+    terms_checked_on: str = ""
 
 
 @dataclass(frozen=True)
@@ -96,6 +99,13 @@ class Config:
     fusion: FusionConfig
     outputs: OutputConfig
     extra: dict[str, Any] = field(default_factory=dict)
+    source_options: dict[str, dict[str, Any]] = field(default_factory=dict)
+    base_dir: Path = field(default_factory=Path.cwd)
+
+    @property
+    def crosswalk_dir(self) -> Path:
+        """Directory holding ``<source>.yaml`` crosswalks."""
+        return self.base_dir / "crosswalks"
 
     def grid(self) -> GeoGrid:
         """The output grid for this AOI and resolution."""
@@ -128,11 +138,20 @@ def load_catalog(path: Path) -> dict[str, SourceEntry]:
             share_alike=bool(v["share_alike"]),
             attribution_required=bool(v["attribution_required"]),
             terms_checked=bool(v["terms_checked"]),
+            attribution=str(v.get("attribution", "")),
+            terms_url=str(v.get("terms_url", "")),
+            terms_checked_on=str(v.get("terms_checked_on", "")),
         )
         if entry.commercial_use not in {"yes", "no", "check"}:
             raise ValueError(f"{key}: commercial_use must be yes, no or check")
         if entry.coverage not in {"conus", "global"}:
             raise ValueError(f"{key}: coverage must be conus or global")
+        if entry.terms_checked and not (entry.terms_url and entry.terms_checked_on):
+            raise ValueError(
+                f"{key}: terms_checked needs terms_url and terms_checked_on"
+            )
+        if entry.attribution_required and entry.terms_checked and not entry.attribution:
+            raise ValueError(f"{key}: attribution is required but not given")
         out[key] = entry
     return out
 
@@ -248,6 +267,10 @@ def parse_config(
         raise ValueError("a source is enabled twice")
     sources = tuple(cat[k] for k in enabled)
     check_sources(sources, use, aoi)
+    options = dict(raw.get("sources", {}).get("options") or {})
+    unknown_opts = [k for k in options if k not in cat]
+    if unknown_opts:
+        raise ValueError(f"options for unknown sources {unknown_opts}")
 
     fusion = FusionConfig(**raw.get("fusion", {}))
     if not 0 <= fusion.min_confidence <= 1:
@@ -278,6 +301,8 @@ def parse_config(
         fusion=fusion,
         outputs=outputs,
         extra={k: v for k, v in raw.items() if k not in known},
+        source_options={k: dict(v or {}) for k, v in options.items()},
+        base_dir=base,
     )
 
 

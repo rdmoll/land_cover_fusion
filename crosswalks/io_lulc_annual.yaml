@@ -1,0 +1,16 @@
+# Esri / Impact Observatory 10 m annual LULC, 9-class legend -> scheme v1.
+# Legend: io-lulc 9-class product (registry.opendata.aws/io-lulc).
+# 10 (clouds) carries no land cover evidence, so it is listed with nodata.
+# Drafted by Claude 2027-01-02 from the published legend; needs Ryan's review.
+source: io_lulc_annual
+scheme: v1
+nodata: [0, 10]
+native:
+  1: {name: water, to: {10: 1.0}, why: "water, no permanence information"}
+  2: {name: trees, to: {20: 0.9, 30: 0.1}, why: "trees; some tall shrub"}
+  4: {name: flooded_vegetation, to: {60: 1.0}, why: "flooded vegetation is wetland"}
+  5: {name: crops, to: {50: 0.9, 40: 0.1}, why: "crops; fallow looks like grass"}
+  7: {name: built_area, to: {70: 0.75, 40: 0.15, 20: 0.1}, why: "built area is drawn generously, with lawns and trees"}
+  8: {name: bare_ground, to: {80: 0.9, 40: 0.1}, why: "bare ground"}
+  9: {name: snow_ice, to: {90: 1.0}, why: "same class"}
+  11: {name: rangeland, to: {40: 0.6, 30: 0.4}, why: "rangeland mixes grass and shrub"}

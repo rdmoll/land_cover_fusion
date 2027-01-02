@@ -24,8 +24,16 @@ sources:
     - esa_worldcover
     - io_lulc_annual
     - nlcd_annual
-    # jrc_gsw: needs its commercial terms checked first (catalog says "check")
-    # osm: ODbL share-alike; needs use.allow_share_alike
+    - jrc_gsw
+    # osm: ODbL share-alike; needs use.allow_share_alike and options.osm.path
+  options:
+    nlcd_annual:
+      # USGS has no open URL for Annual NLCD. Download the AOI from the MRLC
+      # viewer (or copy from s3://usgs-landcover, requester pays) into data/;
+      # the file names below are placeholders for whatever the download is called.
+      land_cover: data/nlcd/Annual_NLCD_LndCov_{year}_CU_C1V1.tif
+      confidence: data/nlcd/Annual_NLCD_LndCnf_{year}_CU_C1V1.tif
+      impervious: data/nlcd/Annual_NLCD_FctImp_{year}_CU_C1V1.tif
 
 fusion:
   method: rules_pool

@@ -1,38 +1,45 @@
 # Source catalog: what each data source is, where it comes from and whether
 # its terms allow commercial use (Phase 0 decision 5: plan for commercial use).
 #
-# Licence entries come from the roadmap's source table (docs/roadmap.md 3.2)
-# and have NOT yet been checked against each provider's current terms:
-# terms_checked stays false until a Phase 1 adapter PR checks them.
+# Licence entries come from the roadmap's source table (docs/roadmap.md 3.2).
+# terms_checked is true only for entries whose provider terms were read; those
+# also give terms_url, terms_checked_on and (where required) the attribution
+# text that runs must carry. The rest stay false until their adapter's PR.
 #
 # commercial_use: yes | no | check   ("check" blocks a commercial run)
 # share_alike:    true if the licence puts share-alike duties on derived data
 #                 (ODbL); blocked unless a config sets allow_share_alike
 # access:         planetary_computer | usgs | usda | usfws | copernicus |
-#                 earth_engine | overpass | download
+#                 earth_engine | overpass | download (public bucket or local file)
 # coverage:       conus | global
 #
 # family groups sources whose errors are correlated (see roadmap 3.2).
 esa_worldcover:
   title: ESA WorldCover 10 m
   family: sentinel_ml
-  access: planetary_computer
+  access: download   # public cloud bucket, read as COGs over HTTPS
   coverage: global
   license: CC-BY-4.0
   commercial_use: "yes"
   share_alike: false
   attribution_required: true
-  terms_checked: false
+  terms_checked: true
+  terms_checked_on: "2027-01-02"
+  terms_url: https://registry.opendata.aws/esa-worldcover-vito/
+  attribution: "ESA WorldCover, CC BY 4.0, accessed from registry.opendata.aws/esa-worldcover-vito. v200 (2021) doi:10.5281/zenodo.7254221; v100 (2020) doi:10.5281/zenodo.5571936"
 io_lulc_annual:
   title: Esri / Impact Observatory annual land use land cover 10 m
   family: sentinel_ml
-  access: planetary_computer
+  access: download   # public cloud bucket, read as COGs over HTTPS
   coverage: global
   license: CC-BY-4.0
   commercial_use: "yes"
   share_alike: false
   attribution_required: true
-  terms_checked: false
+  terms_checked: true
+  terms_checked_on: "2027-01-02"
+  terms_url: https://registry.opendata.aws/io-lulc/
+  attribution: "10m Annual Land Use Land Cover (9-class), CC BY 4.0, accessed from registry.opendata.aws/io-lulc"
 lcfm:
   title: Copernicus LCFM global land cover 10 m
   family: sentinel_ml
@@ -62,7 +69,10 @@ nlcd_annual:
   commercial_use: "yes"
   share_alike: false
   attribution_required: false
-  terms_checked: false
+  terms_checked: true
+  terms_checked_on: "2027-01-02"
+  terms_url: https://data.usgs.gov/datacatalog/data/USGS:66f5b27dd34e791ae5dfd2fa
+  attribution: "U.S. Geological Survey, 2024, Annual NLCD Collection 1 Science Products, doi:10.5066/P94UXNTS (citation requested, not required)"
 usda_cdl:
   title: USDA Cropland Data Layer
   family: landsat_ml
@@ -86,13 +96,16 @@ nwi_nhd:
 osm:
   title: OpenStreetMap
   family: osm
-  access: overpass
+  access: download   # local GeoJSON export; Overpass is not used yet
   coverage: global
   license: ODbL-1.0
   commercial_use: "yes"
   share_alike: true
   attribution_required: true
-  terms_checked: false
+  terms_checked: true   # a label raster built from OSM is likely a derivative database
+  terms_checked_on: "2027-01-02"
+  terms_url: https://osmfoundation.org/wiki/Licence_and_Legal_FAQ
+  attribution: "Map data (c) OpenStreetMap contributors, ODbL 1.0, openstreetmap.org/copyright"
 ms_buildings:
   title: Microsoft building footprints
   family: building_footprints
@@ -136,13 +149,16 @@ copernicus_dem_glo30:
 jrc_gsw:
   title: JRC Global Surface Water
   family: landsat_ml
-  access: planetary_computer
+  access: download   # public cloud bucket, read as COGs over HTTPS
   coverage: global
-  license: not stated in the roadmap
-  commercial_use: check
+  license: "free of charge, without restriction of use (Copernicus)"
+  commercial_use: "yes"
   share_alike: false
   attribution_required: true
-  terms_checked: false
+  terms_checked: true
+  terms_checked_on: "2027-01-02"
+  terms_url: https://global-surface-water.appspot.com/download
+  attribution: "Source: EC JRC/Google. Pekel, Cottam, Gorelick and Belward 2016, Nature 540, 418-422, doi:10.1038/nature20584"
 naip:
   title: USDA NAIP aerial imagery
   family: aerial_imagery

@@ -1,6 +1,6 @@
 # Land cover by data fusion: approach and roadmap
 
-Draft, 2026-12-31. Phase 0 decisions recorded 2026-12-31 (section 5).
+Draft, 2026-12-31. Phase 0 decisions recorded 2026-12-31 (section 5). Phase 1 built 2027-01-02 (status under Phase 1).
 
 Goal: for any region, synthesize many existing data sources into one georeferenced raster of unsigned-integer land cover labels, without hand-drawn training polygons. AI agents help find, catalogue and map sources; the per-pixel labeling stays deterministic and reproducible.
 
@@ -191,6 +191,12 @@ Same shape as your coding-agent plans: phases, work packages (WP), acceptance cr
 - WP1.4 Diagnostic plots: per-source label maps, agreement count, entropy.
 - **Accept**: both AOIs produce a cube; crosswalk tests pass; agreement map looks plausible.
 - **Gate**: review crosswalks and the disagreement map.
+- **Status (2027-01-02, branch `feature/phase1-sources`)**:
+  - Built: `Source` protocol and helpers (`lcf.sources.base`), crosswalks (`lcf.crosswalk`, `crosswalks/*.yaml`), five adapters, the Zarr cube with `manifest.json` (`lcf.cube`), diagnostics (`lcf.diagnostics`) and `lcf cube --config`.
+  - Licences read on 2027-01-02 and recorded in `catalog/sources.yaml`: WorldCover and Esri/IO CC BY 4.0; Annual NLCD US public domain; JRC GSW free and without restriction of use, with attribution. All four are cleared for commercial use. OSM is ODbL: a label raster built from it is likely a derivative database that must stay ODbL if shared, so it stays off (share-alike opt-in) until decided.
+  - Access: WorldCover, Esri/IO and GSW are read as COGs straight from public buckets (no Planetary Computer). Annual NLCD has no open URL (EarthExplorer, MRLC, ScienceBase, or requester-pays S3), so its paths are set per config (`sources.options.nlcd_annual`). OSM reads a local GeoJSON export.
+  - Both AOIs produce a cube from WorldCover, Esri/IO and GSW. NLCD ran only on synthetic test data; Dayton needs its NLCD files in `data/nlcd/`.
+  - Crosswalks were drafted by Claude from the published legends and need review at the gate.
 
 ### Phase 2: baseline fusion (stage A) and outputs
 - WP2.1 Rule engine (YAML rules with precedence, unit-tested on synthetic arrays).
